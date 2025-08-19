@@ -1,4 +1,5 @@
 import React, { ReactNode } from 'react';
+import * as Sentry from '@sentry/react';
 
 interface State {
   hasError: boolean;
@@ -15,18 +16,17 @@ class ErrorBoundary extends React.Component<ErrorBoundaryProps, State> {
   }
 
   static getDerivedStateFromError(error: Error): State {
-    // Update state so the next render will show the fallback UI.
     return { hasError: true };
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-    // You can also log the error to an error reporting service
     console.log({ error, errorInfo });
+    // FIX: Pass componentStack as a named property within an object
+    Sentry.captureException(error, { extra: { componentStack: errorInfo.componentStack } });
   }
 
   render() {
     if (this.state.hasError) {
-      // You can render any custom fallback UI
       return (
         <div>
           <h2>Oops, there is an error!</h2>
@@ -36,8 +36,7 @@ class ErrorBoundary extends React.Component<ErrorBoundaryProps, State> {
         </div>
       );
     }
-
-    return this.props.children; 
+    return this.props.children;
   }
 }
 
